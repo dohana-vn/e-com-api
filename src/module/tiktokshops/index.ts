@@ -7,6 +7,30 @@ import {
   approveReturn,
   rejectReturn,
 } from './api/v2/return-refund.api';
+import {
+  getOrderStatementTransactions,
+  getPayments,
+  getStatements,
+  getStatementTransactions,
+  getUnsettledTransactions,
+  getWithdrawals,
+} from './api/v2/finance.api';
+import {
+  TiktokGetOrderStatementTransactionsParams,
+  TiktokGetPaymentsParams,
+  TiktokGetStatementsParams,
+  TiktokGetStatementTransactionsParams,
+  TiktokGetUnsettledTransactionsParams,
+  TiktokGetWithdrawalsParams,
+} from './dto/request/finance.request';
+import {
+  TiktokFinanceResponse,
+  TiktokPaymentListData,
+  TiktokStatementListData,
+  TiktokStatementTransactionListData,
+  TiktokUnsettledTransactionListData,
+  TiktokWithdrawalListData,
+} from './dto/response/finance.response';
 
 export * from './api/v2/authorization.api'
 export * from './dto/response'
@@ -37,7 +61,6 @@ import {
   searchPackage,
   shipPackage,
 } from './api/v2/fulfillment.api';
-import { getOrderStatementTransactions } from './api/v2/finance.api';
 import {
   fetchTiktokShippingDocumentUrl,
   FetchTiktokPrintOptions,
@@ -233,7 +256,39 @@ export class TiktokModule {
     return await rejectReturn(returnId, payload, this.config);
   }
 
-  async getOrderStatementTransactions(orderId: string): Promise<any> {
-    return await getOrderStatementTransactions(orderId, this.config);
+  async getStatements(
+    params: TiktokGetStatementsParams,
+  ): Promise<TiktokFinanceResponse<TiktokStatementListData>> {
+    return await getStatements(params, this.config);
+  }
+
+  async getStatementTransactions(
+    params: TiktokGetStatementTransactionsParams,
+  ): Promise<TiktokFinanceResponse<TiktokStatementTransactionListData>> {
+    return await getStatementTransactions(params, this.config);
+  }
+
+  async getOrderStatementTransactions(
+    params: TiktokGetOrderStatementTransactionsParams,
+  ): Promise<TiktokFinanceResponse<TiktokStatementTransactionListData>> {
+    return await getOrderStatementTransactions(params, this.config);
+  }
+
+  async getPayments(
+    params: TiktokGetPaymentsParams,
+  ): Promise<TiktokFinanceResponse<TiktokPaymentListData>> {
+    return await getPayments(params, this.config);
+  }
+
+  async getWithdrawals(
+    params: TiktokGetWithdrawalsParams,
+  ): Promise<TiktokFinanceResponse<TiktokWithdrawalListData>> {
+    return await getWithdrawals(params, this.config);
+  }
+
+  async getUnsettledTransactions(
+    params: TiktokGetUnsettledTransactionsParams,
+  ): Promise<TiktokFinanceResponse<TiktokUnsettledTransactionListData>> {
+    return await getUnsettledTransactions(params, this.config);
   }
 }

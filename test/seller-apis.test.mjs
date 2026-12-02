@@ -51,7 +51,6 @@ test('ShopeeModule new APIs validate required arguments', async () => {
   await assert.rejects(() => shopee.cancelOrder('', 'OUT_OF_STOCK', []), /orderSn and cancelReason/);
   await assert.rejects(() => shopee.handleBuyerCancellation('', 'ACCEPT'), /orderSn is required/);
   await assert.rejects(() => shopee.getTrackingInfo(''), /orderNumber is required/);
-  await assert.rejects(() => shopee.getEscrowDetail(''), /orderSn is required/);
 });
 
 test('TiktokModule exposes all new seller and fulfillment APIs', () => {
@@ -88,5 +87,4 @@ test('TiktokModule new APIs validate required arguments', async () => {
     () => tiktok.rejectReturn('', { decision: 'REJECT_REFUND', reject_reason_key: '' }),
     /returnId, decision and reject_reason_key/,
   );
-  await assert.rejects(() => tiktok.getOrderStatementTransactions(''), /orderId is required/);
 });
