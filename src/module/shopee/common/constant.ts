@@ -109,6 +109,8 @@ enum PATH {
   GET_MASS_TRACKING_NUMBER = '/api/v2/logistics/get_mass_tracking_number',
   PACKAGE_DETAIL = '/api/v2/order/get_package_detail',
   SEARCH_PACKAGE_LIST = '/api/v2/order/search_package_list',
+  CANCEL_ORDER = '/api/v2/order/cancel_order',
+  HANDLE_BUYER_CANCELLATION = '/api/v2/order/handle_buyer_cancellation',
 }
 
 export {
