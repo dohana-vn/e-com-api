@@ -193,3 +193,63 @@ export async function createProduct(payload: TiktokRequestCreateProduct, config:
   const headers = TiktokHelper.getHeaders(config);
   return TiktokHelper.httpPost(url, body, headers);
 }
+
+/**
+ * Update SKU inventory quantities for a TikTok Shop product (v202309).
+ * @param productId - TikTok Shop product ID.
+ * @param skus - Array of SKU inventory payloads.
+ * @param config - Tiktok API configuration.
+ */
+export async function updateInventory(
+  productId: string,
+  skus: Array<{ id: string; inventory: Array<{ warehouse_id?: string; quantity: number }> }>,
+  config: TiktokConfig,
+): Promise<any> {
+  if (!productId || !skus?.length) {
+    throw new Error('Invalid input: productId and skus are required');
+  }
+
+  const timestamp = Math.floor(Date.now() / 1000);
+  const commonParam = TiktokHelper.commonParameter2(config, timestamp);
+  const path = TiktokHelper.replacePlaceholder(
+    TIKTOK_PATH_202309.UPDATE_INVENTORY,
+    TIKTOK_PATH_PLACEHOLDER.PRODUCT,
+    productId,
+  );
+
+  const body = { skus };
+  const url = TiktokHelper.genURLWithSignature(path, commonParam, config, body);
+  const headers = TiktokHelper.getHeaders(config);
+
+  return TiktokHelper.httpPost(url, body, headers);
+}
+
+/**
+ * Update SKU prices for a TikTok Shop product (v202309).
+ * @param productId - TikTok Shop product ID.
+ * @param skus - Array of SKU price payloads.
+ * @param config - Tiktok API configuration.
+ */
+export async function updatePrices(
+  productId: string,
+  skus: Array<{ id: string; price: { amount: string; currency: string; sale_price?: string } }>,
+  config: TiktokConfig,
+): Promise<any> {
+  if (!productId || !skus?.length) {
+    throw new Error('Invalid input: productId and skus are required');
+  }
+
+  const timestamp = Math.floor(Date.now() / 1000);
+  const commonParam = TiktokHelper.commonParameter2(config, timestamp);
+  const path = TiktokHelper.replacePlaceholder(
+    TIKTOK_PATH_202309.UPDATE_PRICE,
+    TIKTOK_PATH_PLACEHOLDER.PRODUCT,
+    productId,
+  );
+
+  const body = { skus };
+  const url = TiktokHelper.genURLWithSignature(path, commonParam, config, body);
+  const headers = TiktokHelper.getHeaders(config);
+
+  return TiktokHelper.httpPost(url, body, headers);
+}

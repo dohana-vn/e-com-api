@@ -110,15 +110,24 @@ enum PATH_202309 {
   BRANDS = '/product/2309/brands',
   ATTRIBUTES = '/product/202309/categories/{category_id}/attributes',
   PRODUCT_IMAGE = '/product/202309/images/upload',
-  CREATE_PRODUCT = ' /product/202309/products',
+  CREATE_PRODUCT = '/product/202309/products',
+  UPDATE_INVENTORY = '/product/202309/products/{product_id}/inventory/update',
+  UPDATE_PRICE = '/product/202309/products/{product_id}/prices/update',
   PACKAGE_TIME_SLOT = '/fulfillment/202309/packages/{package_id}/handover_time_slots',
   SHIP_PACKAGE = '/fulfillment/202309/packages/{package_id}/ship',
   PACKAGE_DETAIL = '/fulfillment/202309/packages/{package_id}',
+  ORDER_TRACKING = '/fulfillment/202309/orders/{order_id}/tracking',
   ACTIVE_PRODUCT = '/product/202309/products/activate',
   DEACTIVE_PRODUCT = '/product/202309/products/deactivate',
   PACKAGE_SHIPPING_DOCUMENT = '/fulfillment/202309/packages/{package_id}/shipping_documents',
   SEARCH_RETURN = '/return_refund/202309/returns/search',
+  CANCEL_ORDER = '/return_refund/202309/cancellations',
+  APPROVE_CANCELLATION = '/return_refund/202309/cancellations/{cancel_id}/approve',
+  REJECT_CANCELLATION = '/return_refund/202309/cancellations/{cancel_id}/reject',
+  APPROVE_RETURN = '/return_refund/202309/returns/{return_id}/approve',
+  REJECT_RETURN = '/return_refund/202309/returns/{return_id}/reject',
   PACKAGE_SEARCH = '/fulfillment/202309/packages/search',
+  ORDER_STATEMENT_TRANSACTIONS = '/finance/202309/orders/{order_id}/statement_transactions',
 }
 
 enum PATH_202502 {
@@ -144,6 +153,10 @@ enum DOCUMENT_TYPE {
 enum PATH_PLACEHOLDER {
   CATEGORY = '{category_id}',
   PACKAGE = '{package_id}',
+  ORDER = '{order_id}',
+  PRODUCT = '{product_id}',
+  CANCEL = '{cancel_id}',
+  RETURN = '{return_id}',
 }
 
 enum CODE {

@@ -201,7 +201,12 @@ export async function unListItem(itemId: string, statusUnlist: boolean, config: 
  * @param config - Shopee API configuration.
  * @returns {Promise<ShopeeResponseUpdatePrice>}
  */
-export async function updatePrice(itemId: string, price: number, config: ShopeeConfig): Promise<ShopeeResponseUpdatePrice> {
+export async function updatePrice(
+  itemId: string,
+  price: number,
+  config: ShopeeConfig,
+  modelId: number = 0,
+): Promise<ShopeeResponseUpdatePrice> {
   const timestamp = ShopeeHelper.getTimestampNow();
   const signature = ShopeeHelper.signRequest(SHOPEE_PATH.UPDATE_PRICE, config, timestamp);
   const commonParam = ShopeeHelper.commonParameter(config, signature, timestamp);
@@ -210,7 +215,7 @@ export async function updatePrice(itemId: string, price: number, config: ShopeeC
     item_id: parseInt(itemId),
     price_list: [
       {
-        model_id: 0,
+        model_id: modelId,
         original_price: price,
       },
     ],

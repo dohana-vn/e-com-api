@@ -3,6 +3,7 @@ export * from './dto'
 export * from './common/shipping-print.helper'
 export * from './api/shipping-print.api'
 export * from './api/logistic.api'
+export * from './api/payment.api'
 export {
   SHOPEE_ORDER_STATUS,
   SHOPEE_LOGISTICS_STATUS,
@@ -13,11 +14,17 @@ import { ShopeeConfig } from './dto/request/config.request';
 import {
   getOrderDetail,
   getOrders,
-  getOrderDetails
+  getOrdersV2,
+  getOrderDetails,
+  getPackageNumberDetail,
+  searchPackageList,
+  cancelOrder,
+  handleBuyerCancellation,
 } from './api/order.api';
 import {
   getProductItemBaseInfo,
   getProductItemList,
+  getModelList,
   unListItem,
   updatePrice,
   updateStock,
@@ -44,6 +51,10 @@ import {
   getChannelList,
   shipOrder,
   shippingParameter,
+  getTrackingNumber,
+  getMassTrackingNumber,
+  getTrackingInfo,
+  getAddressList,
 } from './api/logistic.api';
 import {
   fetchShopeeBatchShippingDocuments,
@@ -151,6 +162,10 @@ export class ShopeeModule {
     return await getOrders(beforeMinutes, this.config);
   }
 
+  async getOrdersV2(timeFrom: number, timeTo: number): Promise<any> {
+    return await getOrdersV2(this.config, timeFrom, timeTo);
+  }
+
   async getOrderDetail(orderNumber: string): Promise<ShopeeResponseOrderDetail> {
     return await getOrderDetail(orderNumber, this.config);
   }
@@ -159,24 +174,48 @@ export class ShopeeModule {
     return await getOrderDetails(orderSns, this.config);
   }
 
+  async getPackageNumberDetail(packageNumbers: string[]): Promise<any> {
+    return await getPackageNumberDetail(packageNumbers, this.config);
+  }
+
+  async searchPackageList(body: any): Promise<any> {
+    return await searchPackageList(this.config, body);
+  }
+
+  async cancelOrder(
+    orderSn: string,
+    cancelReason: string,
+    itemList: Array<{ item_id: number; model_id: number }>,
+  ): Promise<any> {
+    return await cancelOrder(orderSn, cancelReason, itemList, this.config);
+  }
+
+  async handleBuyerCancellation(orderSn: string, operation: 'ACCEPT' | 'REJECT'): Promise<any> {
+    return await handleBuyerCancellation(orderSn, operation, this.config);
+  }
+
   async getProductItemList(): Promise<any> {
     return await getProductItemList(this.config);
+  }
+
+  async getModelList(itemId: number | string): Promise<any> {
+    return await getModelList(this.config, itemId);
   }
 
   async getProductItemBaseInfo(itemIds: string[]): Promise<ShopeeResponseProductBaseItemInfo> {
     return await getProductItemBaseInfo(itemIds, this.config);
   }
 
-  async updateStock(itemId: number, stock: number): Promise<ShopeeResponseUpdateStock> {
-    return await updateStock(itemId, undefined, stock, this.config);
+  async updateStock(itemId: number, stock: number, modelId: number = 0): Promise<ShopeeResponseUpdateStock> {
+    return await updateStock(itemId, modelId, stock, this.config);
   }
 
   async unListItem(itemId: string, statusUnlist: boolean): Promise<ShopeeResponseUnlistItem> {
     return await unListItem(itemId, statusUnlist, this.config);
   }
 
-  async updatePrice(itemId: string, price: number): Promise<ShopeeResponseUpdatePrice> {
-    return await updatePrice(itemId, price, this.config);
+  async updatePrice(itemId: string, price: number, modelId: number = 0): Promise<ShopeeResponseUpdatePrice> {
+    return await updatePrice(itemId, price, this.config, modelId);
   }
 
   async addItem(body: any): Promise<any> {
@@ -209,6 +248,22 @@ export class ShopeeModule {
 
   async shipOrder(orderNumber: string, addressId: number, timeSlot: string): Promise<ShopeeResponseShipOrder> {
     return await shipOrder(orderNumber, addressId, timeSlot, this.config);
+  }
+
+  async getTrackingNumber(orderNumber: string): Promise<any> {
+    return await getTrackingNumber(orderNumber, this.config);
+  }
+
+  async getMassTrackingNumber(packageNumbers: string[]): Promise<any> {
+    return await getMassTrackingNumber(packageNumbers, this.config);
+  }
+
+  async getTrackingInfo(orderNumber: string, packageNumber?: string): Promise<any> {
+    return await getTrackingInfo(orderNumber, this.config, packageNumber);
+  }
+
+  async getAddressList(): Promise<any> {
+    return await getAddressList(this.config);
   }
 
   async getShippingDocumentParameter(

@@ -343,3 +343,44 @@ export async function downloadShippingDocument(
 
   return ShopeeHelper.httpPostDownload(url, body, config);
 }
+
+/**
+ * Get detailed logistics tracking milestones for an order.
+ * @param orderNumber - Shopee order_sn.
+ * @param config - Shopee API configuration.
+ * @param packageNumber - Optional package_number for split orders.
+ */
+export async function getTrackingInfo(
+  orderNumber: string,
+  config: ShopeeConfig,
+  packageNumber?: string,
+): Promise<any> {
+  if (!orderNumber) {
+    throw new Error('orderNumber is required');
+  }
+
+  const timestamp = ShopeeHelper.getTimestampNow();
+  const signature = ShopeeHelper.signRequest(SHOPEE_PATH.TRACKING_INFO, config, timestamp);
+  const additionalParams: Record<string, any> = {
+    order_sn: orderNumber,
+    ...(packageNumber ? { package_number: packageNumber } : {}),
+  };
+
+  const commonParam = ShopeeHelper.buildCommonParams(config, signature, timestamp, additionalParams);
+  const url = `${SHOPEE_END_POINT}${SHOPEE_PATH.TRACKING_INFO}${commonParam}`;
+
+  return ShopeeHelper.httpGet(url, config);
+}
+
+/**
+ * Get seller pickup and return warehouse address list.
+ * @param config - Shopee API configuration.
+ */
+export async function getAddressList(config: ShopeeConfig): Promise<any> {
+  const timestamp = ShopeeHelper.getTimestampNow();
+  const signature = ShopeeHelper.signRequest(SHOPEE_PATH.ADDRESS_LIST, config, timestamp);
+  const commonParam = ShopeeHelper.buildCommonParams(config, signature, timestamp);
+  const url = `${SHOPEE_END_POINT}${SHOPEE_PATH.ADDRESS_LIST}${commonParam}`;
+
+  return ShopeeHelper.httpGet(url, config);
+}

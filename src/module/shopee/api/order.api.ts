@@ -23,7 +23,7 @@ export async function getOrders(beforeMinutes: number, config: ShopeeConfig) {
 
     const url = `${SHOPEE_END_POINT}${SHOPEE_PATH.ORDER_LIST}${commonParams}`;
     const res = await axios.get(url);
-    if (res.data?.respone?.order_list.length < 1) break;
+    if (!res.data?.response?.order_list?.length) break;
     orderList.push(...res.data.response.order_list);
 
     cursor = res.data.response.next_cursor;
@@ -203,4 +203,63 @@ export async function searchPackageList(
   });
 
   return res.data;
+}
+
+/**
+ * Cancel an order from the seller side.
+ * @param orderSn - Shopee order serial number.
+ * @param cancelReason - Cancel reason code (e.g. OUT_OF_STOCK, UNDELIVERABLE_AREA).
+ * @param itemList - List of items/models to cancel (required for OUT_OF_STOCK).
+ * @param config - Shopee API configuration.
+ */
+export async function cancelOrder(
+  orderSn: string,
+  cancelReason: string,
+  itemList: Array<{ item_id: number; model_id: number }>,
+  config: ShopeeConfig,
+): Promise<any> {
+  if (!orderSn || !cancelReason) {
+    throw new Error('orderSn and cancelReason are required');
+  }
+
+  const timestamp = ShopeeHelper.getTimestampNow();
+  const signature = ShopeeHelper.signRequest(SHOPEE_PATH.CANCEL_ORDER, config, timestamp);
+  const commonParams = ShopeeHelper.buildCommonParams(config, signature, timestamp);
+  const url = `${SHOPEE_END_POINT}${SHOPEE_PATH.CANCEL_ORDER}${commonParams}`;
+
+  const body = {
+    order_sn: orderSn,
+    cancel_reason: cancelReason,
+    item_list: itemList,
+  };
+
+  return ShopeeHelper.httpPost(url, body, config);
+}
+
+/**
+ * Accept or reject a buyer's cancellation request when order is in IN_CANCEL status.
+ * @param orderSn - Shopee order serial number.
+ * @param operation - 'ACCEPT' or 'REJECT'.
+ * @param config - Shopee API configuration.
+ */
+export async function handleBuyerCancellation(
+  orderSn: string,
+  operation: 'ACCEPT' | 'REJECT',
+  config: ShopeeConfig,
+): Promise<any> {
+  if (!orderSn) {
+    throw new Error('orderSn is required');
+  }
+
+  const timestamp = ShopeeHelper.getTimestampNow();
+  const signature = ShopeeHelper.signRequest(SHOPEE_PATH.HANDLE_BUYER_CANCELLATION, config, timestamp);
+  const commonParams = ShopeeHelper.buildCommonParams(config, signature, timestamp);
+  const url = `${SHOPEE_END_POINT}${SHOPEE_PATH.HANDLE_BUYER_CANCELLATION}${commonParams}`;
+
+  const body = {
+    order_sn: orderSn,
+    operation,
+  };
+
+  return ShopeeHelper.httpPost(url, body, config);
 }

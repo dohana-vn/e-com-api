@@ -1,4 +1,12 @@
-import { searchReturns, searchReturnsByUpdateTime } from './api/v2/return-refund.api';
+import {
+  searchReturns,
+  searchReturnsByUpdateTime,
+  cancelOrder,
+  approveCancellation,
+  rejectCancellation,
+  approveReturn,
+  rejectReturn,
+} from './api/v2/return-refund.api';
 import {
   getOrderStatementTransactions,
   getPayments,
@@ -29,14 +37,25 @@ export * from './dto/response'
 export * from './common/shipping-print.helper'
 export * from './api/shipping-print.api'
 export * from './api/v2/fulfillment.api'
+export * from './api/v2/finance.api'
 export { TIKTOK_DOCUMENT_TYPE, TIKTOK_ORDER_STATUS } from './common/constant'
 export * from './dto/response/fulfillment.response'
 import { getOrderDetail, getOrderList, getOrderListByRange, getOrdersByCreateTimeRange } from './api/v2/order.api';
 import { TiktokConfig } from './dto/request/config.request';
 import { fetchTokenWithTiktokAuthCode, getAuthorizedShop, refreshToken } from './api/v2/authorization.api';
-import { createProduct, getAttributes, getBrands, getCategories, getListProduct, getProductDetail } from './api/v2/product.api';
+import {
+  createProduct,
+  getAttributes,
+  getBrands,
+  getCategories,
+  getListProduct,
+  getProductDetail,
+  updateInventory,
+  updatePrices,
+} from './api/v2/product.api';
 import {
   detailPackage,
+  getOrderTracking,
   getPackageShippingDocument,
   getPackageTimeSlots,
   searchPackage,
@@ -179,6 +198,62 @@ export class TiktokModule {
 
   async getOrderByCreateTimeRange(timeFrom: number, timeTo: number, params: { page_size: number; page_token?: string }): Promise<any> {
     return await getOrdersByCreateTimeRange(timeFrom, timeTo, params, this.config);
+  }
+
+  async getOrderTracking(orderId: string): Promise<any> {
+    return await getOrderTracking(orderId, this.config);
+  }
+
+  async updateInventory(
+    productId: string,
+    skus: Array<{ id: string; inventory: Array<{ warehouse_id?: string; quantity: number }> }>,
+  ): Promise<any> {
+    return await updateInventory(productId, skus, this.config);
+  }
+
+  async updatePrices(
+    productId: string,
+    skus: Array<{ id: string; price: { amount: string; currency: string; sale_price?: string } }>,
+  ): Promise<any> {
+    return await updatePrices(productId, skus, this.config);
+  }
+
+  async cancelOrder(payload: {
+    order_id: string;
+    cancel_reason_key: string;
+    order_line_item_ids?: string[];
+    skus?: Array<{ sku_id: string; quantity: number }>;
+  }): Promise<any> {
+    return await cancelOrder(payload, this.config);
+  }
+
+  async approveCancellation(cancelId: string): Promise<any> {
+    return await approveCancellation(cancelId, this.config);
+  }
+
+  async rejectCancellation(
+    cancelId: string,
+    payload: { reject_reason_key: string; comment?: string },
+  ): Promise<any> {
+    return await rejectCancellation(cancelId, payload, this.config);
+  }
+
+  async approveReturn(
+    returnId: string,
+    payload: { decision: 'APPROVE_REFUND' | 'APPROVE_RETURN' | 'APPROVE_RECEIVED_PACKAGE' },
+  ): Promise<any> {
+    return await approveReturn(returnId, payload, this.config);
+  }
+
+  async rejectReturn(
+    returnId: string,
+    payload: {
+      decision: 'REJECT_REFUND' | 'REJECT_RETURN' | 'REJECT_RECEIVED_PACKAGE';
+      reject_reason_key: string;
+      comment?: string;
+    },
+  ): Promise<any> {
+    return await rejectReturn(returnId, payload, this.config);
   }
 
   async getStatements(
