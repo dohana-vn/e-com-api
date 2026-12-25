@@ -8,3 +8,4 @@ export * from './module/shopee/api/order.api';
 export * from './module/shopee/api/return-refund.api';
 export * from './module/shopee/api/logistic.api';
 export * from './module/shopee/api/payment.api';
+export * from './module/shopee/api/extra.api';

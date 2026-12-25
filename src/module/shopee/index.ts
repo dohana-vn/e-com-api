@@ -3,6 +3,7 @@ export * from './dto'
 export * from './common/shipping-print.helper'
 export * from './api/shipping-print.api'
 export * from './api/logistic.api'
+export * from './api/extra.api'
 export {
   SHOPEE_ORDER_STATUS,
   SHOPEE_LOGISTICS_STATUS,
@@ -13,7 +14,10 @@ import { ShopeeConfig } from './dto/request/config.request';
 import {
   getOrderDetail,
   getOrders,
-  getOrderDetails
+  getOrdersV2,
+  getOrderDetails,
+  getPackageNumberDetail,
+  searchPackageList,
 } from './api/order.api';
 import {
   getProductItemBaseInfo,
@@ -44,7 +48,27 @@ import {
   getChannelList,
   shipOrder,
   shippingParameter,
+  getTrackingNumber,
+  getBookingTrackingNumber,
+  getMassTrackingNumber,
 } from './api/logistic.api';
+import {
+  getAddressList,
+  getTrackingInfo,
+  getShippingDocumentDataInfo,
+  getIncomeStatement,
+  getPayoutDetail,
+  getPaymentMethodList,
+  getShopHolidayMode,
+  setShopHolidayMode,
+  getWarehouseDetail,
+  getShopNotification,
+  updateItem,
+  getItemExtraInfo,
+  getComment,
+  replyComment,
+  searchItem,
+} from './api/extra.api';
 import {
   fetchShopeeBatchShippingDocuments,
   ShopeePrintOrderInput,
@@ -149,6 +173,90 @@ export class ShopeeModule {
 
   async getOrders(beforeMinutes: number): Promise<any> {
     return await getOrders(beforeMinutes, this.config);
+  }
+
+  async getOrdersV2(timeFrom: number, timeTo: number): Promise<any> {
+    return await getOrdersV2(this.config, timeFrom, timeTo);
+  }
+
+  async getPackageNumberDetail(packageNumbers: string[]): Promise<any> {
+    return await getPackageNumberDetail(packageNumbers, this.config);
+  }
+
+  async searchPackageList(payload: Record<string, any>): Promise<any> {
+    return await searchPackageList(this.config, payload);
+  }
+
+  async getTrackingNumber(orderSn: string): Promise<any> {
+    return await getTrackingNumber(orderSn, this.config);
+  }
+
+  async getMassTrackingNumber(packageNumbers: string[]): Promise<any> {
+    return await getMassTrackingNumber(packageNumbers, this.config);
+  }
+
+  async getBookingTrackingNumber(bookingSn: string): Promise<any> {
+    return await getBookingTrackingNumber(bookingSn, this.config);
+  }
+
+  async getAddressList(): Promise<any> {
+    return await getAddressList(this.config);
+  }
+
+  async getTrackingInfo(params: Record<string, any>): Promise<any> {
+    return await getTrackingInfo(params, this.config);
+  }
+
+  async getShippingDocumentDataInfo(params: Record<string, any>): Promise<any> {
+    return await getShippingDocumentDataInfo(params, this.config);
+  }
+
+  async getIncomeStatement(params: Record<string, any>): Promise<any> {
+    return await getIncomeStatement(params, this.config);
+  }
+
+  async getPayoutDetail(params: Record<string, any>): Promise<any> {
+    return await getPayoutDetail(params, this.config);
+  }
+
+  async getPaymentMethodList(params: Record<string, any> = {}): Promise<any> {
+    return await getPaymentMethodList(params, this.config);
+  }
+
+  async getShopHolidayMode(): Promise<any> {
+    return await getShopHolidayMode(this.config);
+  }
+
+  async setShopHolidayMode(payload: Record<string, any>): Promise<any> {
+    return await setShopHolidayMode(payload, this.config);
+  }
+
+  async getWarehouseDetail(params: Record<string, any>): Promise<any> {
+    return await getWarehouseDetail(params, this.config);
+  }
+
+  async getShopNotification(): Promise<any> {
+    return await getShopNotification(this.config);
+  }
+
+  async updateItem(payload: Record<string, any>): Promise<any> {
+    return await updateItem(payload, this.config);
+  }
+
+  async getItemExtraInfo(params: Record<string, any>): Promise<any> {
+    return await getItemExtraInfo(params, this.config);
+  }
+
+  async getComment(params: Record<string, any>): Promise<any> {
+    return await getComment(params, this.config);
+  }
+
+  async replyComment(payload: Record<string, any>): Promise<any> {
+    return await replyComment(payload, this.config);
+  }
+
+  async searchItem(payload: Record<string, any>): Promise<any> {
+    return await searchItem(payload, this.config);
   }
 
   async getOrderDetail(orderNumber: string): Promise<ShopeeResponseOrderDetail> {

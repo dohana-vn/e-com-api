@@ -6,15 +6,41 @@ interface CountryUserInfo {
 }
 
 interface ResponseGetAccessToken {
-  expires_in: number;
-  country: string;
-  country_user_info: CountryUserInfo[];
-  account_platform: string;
+  code?: string;
   access_token: string;
-  account: string;
-  refresh_expires_in: number;
   refresh_token: string;
-  code: string;
+  expires_in: number;
+  refresh_expires_in?: number;
+  country?: string;
+  country_user_info?: CountryUserInfo[];
+  country_user_info_list?: CountryUserInfo[];
+  account?: string;
+  account_id?: string;
+  account_platform?: string;
+  request_id?: string;
 }
 
-export { ResponseGetAccessToken as LazadaResponseAccessToken };
+interface ResponseGetSeller {
+  code?: string;
+  data?: {
+    name_company?: string;
+    seller_id?: string | number;
+    name?: string;
+    short_code?: string;
+    logo_url?: string;
+    email?: string;
+    cb?: boolean;
+    location?: string;
+    status?: string;
+    verified?: boolean;
+    marketplaceEaseMode?: boolean;
+    [key: string]: any;
+  };
+  request_id?: string;
+}
+
+export {
+  CountryUserInfo as LazadaCountryUserInfo,
+  ResponseGetAccessToken as LazadaResponseAccessToken,
+  ResponseGetSeller as LazadaResponseGetSeller,
+};

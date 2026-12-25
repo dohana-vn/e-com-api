@@ -25,6 +25,24 @@ import {
 } from './dto/response/finance.response';
 
 export * from './api/v2/authorization.api'
+export { getCategoryRules, uploadProductImage, activeProduct, deactiveProduct } from './api/v2/product.api'
+export {
+  updateProduct,
+  partialEditProduct,
+  updateInventory,
+  getOrderDetailV2,
+  getOrderTracking,
+  getWarehouses,
+  getWarehouseDeliveryOptions,
+  getReturnRecords,
+  getRejectReasons,
+  getAccountBalances,
+  getAccountTransactions,
+  getShopWebhooks,
+  updateShopWebhook,
+} from './api/v2/marketplace.api'
+export * from './api/v2/return-refund.api'
+export * from './api/v2/finance.api'
 export * from './dto/response'
 export * from './common/shipping-print.helper'
 export * from './api/shipping-print.api'
@@ -34,7 +52,35 @@ export * from './dto/response/fulfillment.response'
 import { getOrderDetail, getOrderList, getOrderListByRange, getOrdersByCreateTimeRange } from './api/v2/order.api';
 import { TiktokConfig } from './dto/request/config.request';
 import { fetchTokenWithTiktokAuthCode, getAuthorizedShop, refreshToken } from './api/v2/authorization.api';
-import { createProduct, getAttributes, getBrands, getCategories, getListProduct, getProductDetail } from './api/v2/product.api';
+import {
+  activeProduct,
+  createProduct,
+  deactiveProduct,
+  getAttributes,
+  getBrands,
+  getCategories,
+  getCategoryRules,
+  getListProduct,
+  getProductDetail,
+  uploadProductImage,
+} from './api/v2/product.api';
+import {
+  getAccountBalances,
+  getAccountTransactions,
+  getLogisticsTracking,
+  getOrderDetailV2,
+  getOrderTracking,
+  getRejectReasons,
+  getReturnRecords,
+  getShopWebhooks,
+  getWarehouseDeliveryOptions,
+  getWarehouses,
+  partialEditProduct,
+  updateInventory,
+  updatePrice,
+  updateProduct,
+  updateShopWebhook,
+} from './api/v2/marketplace.api';
 import {
   detailPackage,
   getPackageShippingDocument,
@@ -155,6 +201,82 @@ export class TiktokModule {
 
   async createProduct(payload: TiktokRequestCreateProduct) {
     return await createProduct(payload, this.config);
+  }
+
+  async getCategoryRules(categoryId: string) {
+    return await getCategoryRules(categoryId, this.config);
+  }
+
+  async uploadProductImage(imagePath: string) {
+    return await uploadProductImage(imagePath, this.config);
+  }
+
+  async activeProduct(productIds: string[]) {
+    return await activeProduct(productIds, this.config);
+  }
+
+  async deactiveProduct(productIds: string[]) {
+    return await deactiveProduct(productIds, this.config);
+  }
+
+  async updateProduct(productId: string, payload: Record<string, any>) {
+    return await updateProduct(productId, payload, this.config);
+  }
+
+  async partialEditProduct(productId: string, payload: Record<string, any>) {
+    return await partialEditProduct(productId, payload, this.config);
+  }
+
+  async updateInventory(productId: string, skus: Array<{ id: string; quantity: number }>) {
+    return await updateInventory(productId, skus, this.config);
+  }
+
+  async updatePrice(productId: string, skus: Array<Record<string, any>>) {
+    return await updatePrice(productId, skus, this.config);
+  }
+
+  async getOrderDetailV2(orderNumber: string) {
+    return await getOrderDetailV2(orderNumber, this.config);
+  }
+
+  async getOrderTracking(orderId: string) {
+    return await getOrderTracking(orderId, this.config);
+  }
+
+  async getLogisticsTracking(orderId: string) {
+    return await getLogisticsTracking(orderId, this.config);
+  }
+
+  async getWarehouses() {
+    return await getWarehouses(this.config);
+  }
+
+  async getWarehouseDeliveryOptions(warehouseId: string) {
+    return await getWarehouseDeliveryOptions(warehouseId, this.config);
+  }
+
+  async getReturnRecords(returnId: string) {
+    return await getReturnRecords(returnId, this.config);
+  }
+
+  async getRejectReasons() {
+    return await getRejectReasons(this.config);
+  }
+
+  async getAccountBalances(params: Record<string, any> = {}) {
+    return await getAccountBalances(params, this.config);
+  }
+
+  async getAccountTransactions(params: Record<string, any> = {}) {
+    return await getAccountTransactions(params, this.config);
+  }
+
+  async getShopWebhooks() {
+    return await getShopWebhooks(this.config);
+  }
+
+  async updateShopWebhook(payload: Record<string, any>) {
+    return await updateShopWebhook(payload, this.config);
   }
 
   async refreshToken(): Promise<TiktokResponseRefreshToken> {

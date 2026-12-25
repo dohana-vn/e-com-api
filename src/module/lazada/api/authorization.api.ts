@@ -1,15 +1,10 @@
-import { LAZADA_PATH, LZD_ALGORITHM, LZD_END_POINT_AUTH } from '../common/constant';
-import { executeAuth } from '../common/helper';
+import { LAZADA_PATH, LZD_END_POINT_AUTH } from '../common/constant';
+import { callLazadaApi } from '../common/helper';
 import { LazadaConfig } from '../dto/request/config.request';
 import { LazadaResponseAccessToken } from '../dto/response/config.response';
-import * as LazadaHelper from '../common/helper';
 
 /**
- *
- * @param host
- * @param appKey
- * @param shopId
- * @returns
+ * Generate a Lazada seller authorization URL.
  */
 export function generateAuthLink(redirectURL: string, appKey: string, state?: string) {
   const queryParams = new URLSearchParams({
@@ -22,36 +17,33 @@ export function generateAuthLink(redirectURL: string, appKey: string, state?: st
     queryParams.set('state', state);
   }
 
-  const url = decodeURIComponent(`${LZD_END_POINT_AUTH}?${queryParams}`);
-
-  return { url, redirect: redirectURL };
+  return {
+    url: `${LZD_END_POINT_AUTH}?${queryParams.toString()}`,
+    redirect: redirectURL,
+  };
 }
 
 /**
- *
- * @param authCode
- * @param config
- * @returns
+ * Exchange an authorization code for access_token + refresh_token.
+ * Always hits https://auth.lazada.com/rest/auth/token/create.
  */
-export function fetchTokenWithAuthCode(authCode: string, config: LazadaConfig): Promise<LazadaResponseAccessToken> {
-  const { appKey, appSecret } = config;
-
-  const payload = {
-    app_key: appKey,
-    sign_method: LZD_ALGORITHM,
-    timestamp: LazadaHelper.getTimestampMilisec(),
+export function fetchTokenWithAuthCode(
+  authCode: string,
+  config: LazadaConfig,
+): Promise<LazadaResponseAccessToken> {
+  return callLazadaApi<LazadaResponseAccessToken>(config, 'GET', LAZADA_PATH.FETCH_TOKEN, {
     code: authCode,
-  };
-
-  return executeAuth(LAZADA_PATH.FETCH_TOKEN, payload, appSecret);
+  });
 }
 
-export async function refreshToken(config: LazadaConfig) {
-  const payload = {
+/**
+ * Refresh access_token. Always hits https://auth.lazada.com/rest/auth/token/refresh.
+ */
+export function refreshToken(config: LazadaConfig): Promise<LazadaResponseAccessToken> {
+  if (!config.refreshToken) {
+    throw new Error('refreshToken is required to refresh a Lazada access token');
+  }
+  return callLazadaApi<LazadaResponseAccessToken>(config, 'GET', LAZADA_PATH.REFRESH_TOKEN, {
     refresh_token: config.refreshToken,
-    app_key: config.appKey,
-    sign_method: LZD_ALGORITHM,
-    timestamp: LazadaHelper.getTimestampMilisec(),
-  };
-  return LazadaHelper.httpGet(LAZADA_PATH.REFRESH_TOKEN, payload, config.appSecret);
+  });
 }

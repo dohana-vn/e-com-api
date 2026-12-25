@@ -1,178 +1,245 @@
-import { LAZADA_PATH, LZD_ALGORITHM } from '../common/constant';
-import { executePOST, priceParametersXML, productParametersXML, toProductXML, toRequestProductsXML } from '../common/helper';
-import * as LazadaHelper from '../common/helper';
+import { LAZADA_PATH, LAZADA_PRODUCT_STATUS } from '../common/constant';
+import {
+  callLazadaApi,
+  createProductParametersXML2,
+  priceParametersXML,
+  productParametersXML,
+  toProductXML,
+  toRequestProductsXML,
+} from '../common/helper';
 import { LazadaConfig } from '../dto/request/config.request';
-import { LZD_UPDATE_SELLABLE_QUANTITY, LZD_UPDATE_STATUS_PRODUCT } from '../dto/request/product.request';
+import {
+  LZD_UPDATE_SELLABLE_QUANTITY,
+  LZD_UPDATE_STATUS_PRODUCT,
+} from '../dto/request/product.request';
+
+export interface LazadaGetProductsParams {
+  filter?: string;
+  update_before?: string;
+  update_after?: string;
+  create_before?: string;
+  create_after?: string;
+  offset?: number;
+  limit?: number;
+  options?: string | number;
+  sku_seller_list?: string | string[];
+  [key: string]: any;
+}
+
+export interface LazadaPriceQuantitySku {
+  itemId: string | number;
+  skuId: string | number;
+  sellerSku?: string;
+  price?: number | string;
+  salePrice?: number | string;
+  saleStartDate?: string;
+  saleEndDate?: string;
+  quantity?: number;
+  [key: string]: any;
+}
 
 /**
- *
- * @param info
- * @returns
+ * Single page of `/products/get`.
  */
-export async function getProducts(info) {
-  const obj = {
-    app_key: info.appKey,
-    sign_method: LZD_ALGORITHM,
-    timestamp: new Date().getTime(),
-    access_token: info.appAccessToken,
-  };
+export function getProductsPage(config: LazadaConfig, params: LazadaGetProductsParams = {}): Promise<any> {
+  const payload: Record<string, any> = { ...params };
+  if (payload.limit !== undefined) {
+    payload.limit = Math.min(50, Math.max(1, Number(payload.limit) || 50));
+  }
+  if (Array.isArray(payload.sku_seller_list)) {
+    payload.sku_seller_list = JSON.stringify(payload.sku_seller_list);
+  }
+  return callLazadaApi(config, 'GET', LAZADA_PATH.PRODUCT_GET, payload);
+}
+
+/**
+ * Fetch all products (paginated). Returns the flat list of products.
+ * `params` may contain `filter`, `update_after`, ...
+ */
+export async function getProducts(config: LazadaConfig, params: LazadaGetProductsParams = {}): Promise<any[]> {
   const productList: any[] = [];
-  let i = 0;
-  while (i < 10000) {
-    obj['offset'] = i;
-    obj['limit'] = 50;
-    try {
-      const response = await LazadaHelper.httpGet(LAZADA_PATH.PRODUCT_GET, obj, info.appSecret);
-      if (!response?.data?.products) break;
-      productList.push(...response.data.products);
-    } catch (err) {
-      console.log('[GetProductList]', err);
-    }
-    i += 50;
+  let offset = 0;
+  const limit = Math.min(50, Math.max(1, Number(params.limit ?? 50) || 50));
+
+  while (offset < 10000) {
+    const res = await getProductsPage(config, { ...params, offset, limit });
+    const products = res?.data?.products;
+    if (!Array.isArray(products) || products.length === 0) break;
+    productList.push(...products);
+    const total = Number(res?.data?.total_products ?? 0);
+    offset += products.length;
+    if (products.length < limit || (total > 0 && offset >= total)) break;
   }
   return productList;
 }
 
 /**
- *
- * @param info
- * @param itemId
- * @returns
+ * Get single product by item id. `/product/item/get`.
  */
-export async function getProductItem(info, itemId: number) {
-  const obj = {
-    item_id: itemId,
-    app_key: info.appKey,
-    sign_method: LZD_ALGORITHM,
-    access_token: info.appAccessToken,
-    timestamp: LazadaHelper.getTimestampMilisec(),
-  };
-  return LazadaHelper.httpGet(LAZADA_PATH.PRODUCT_ITEM_GET, obj, info.appSecret);
+export function getProductItem(config: LazadaConfig, itemId: string | number): Promise<any> {
+  return callLazadaApi(config, 'GET', LAZADA_PATH.PRODUCT_ITEM_GET, { item_id: itemId });
 }
 
 /**
- *
- * @param info
- * @param itemId
- * @param payload
- * @returns
+ * Update sellable quantity. `payload` is XML built from the provided SKUs.
  */
-export async function updateSellableQuantity(info, itemId, payload: Array<LZD_UPDATE_SELLABLE_QUANTITY>) {
-  const obj = {
-    app_key: info.appKey,
-    sign_method: LZD_ALGORITHM,
-    payload: toRequestProductsXML(payload.map((x) => toProductXML(itemId, x.skuId, x?.sellerSku, x.quantity))),
-    timestamp: LazadaHelper.getTimestampMilisec(),
-    access_token: info.appAccessToken,
-  };
+export function updateSellableQuantity(
+  config: LazadaConfig,
+  itemId: string | number,
+  payload: Array<LZD_UPDATE_SELLABLE_QUANTITY>,
+): Promise<any> {
+  const xml = toRequestProductsXML(
+    payload.map((x) => toProductXML(itemId, x.skuId, x?.sellerSku, x.quantity)),
+  );
+  return callLazadaApi(config, 'GET', LAZADA_PATH.UPDATE_SELLABLE_QUANTITY, {
+    payload: xml,
+  });
+}
 
-  return LazadaHelper.httpGet(LAZADA_PATH.UPDATE_SELLABLE_QUANTITY, obj, info.appSecret);
+export function adjustSellableQuantity(
+  config: LazadaConfig,
+  itemId: string | number,
+  payload: Array<LZD_UPDATE_SELLABLE_QUANTITY>,
+): Promise<any> {
+  const xml = toRequestProductsXML(
+    payload.map((x) => toProductXML(itemId, x.skuId, x?.sellerSku, x.quantity)),
+  );
+  return callLazadaApi(config, 'POST', LAZADA_PATH.ADJUST_SELLABLE_QUANTITY, {
+    payload: xml,
+  });
 }
 
 /**
- *
- * @param info
- * @param itemId
- * @param payload
- * @returns
+ * Update product/SKU status (active/inactive). `/product/update`.
  */
-export async function updateStatusProduct(info: LazadaConfig, itemId: number, payload: Array<LZD_UPDATE_STATUS_PRODUCT>) {
-  const obj = {
-    app_key: info.appKey,
-    sign_method: LZD_ALGORITHM,
-    payload: toRequestProductsXML(payload.map((x) => productParametersXML(itemId, x.skuId, x?.sellerSku, x.status))),
-    timestamp: LazadaHelper.getTimestampMilisec(),
-    access_token: info.appAccessToken,
-  };
-  return executePOST(LAZADA_PATH.UPDATE_PRODUCT, obj, info.appSecret);
+export function updateStatusProduct(
+  config: LazadaConfig,
+  itemId: string | number,
+  payload: Array<LZD_UPDATE_STATUS_PRODUCT>,
+): Promise<any> {
+  const xml = toRequestProductsXML(
+    payload.map((x) => productParametersXML(itemId, x.skuId, x?.sellerSku, x.status as LAZADA_PRODUCT_STATUS)),
+  );
+  return callLazadaApi(config, 'POST', LAZADA_PATH.UPDATE_PRODUCT, { payload: xml });
 }
 
 /**
- *
- * @param itemId
- * @param info
- * @param payload
- * @returns
+ * Legacy update price helper (XML). Uses `/product/price_quantity/update`.
  */
-export async function updatePrice(info: LazadaConfig, itemId: number, payload) {
-  const obj = {
-    app_key: info.appKey,
-    sign_method: LZD_ALGORITHM,
-    payload: toRequestProductsXML(payload.map((x) => priceParametersXML(itemId, x.skuId, x?.sellerSku, x.price))),
-    timestamp: LazadaHelper.getTimestampMilisec(),
-    access_token: info.appAccessToken,
-  };
-  return executePOST(LAZADA_PATH.UPDATE_PRICE, obj, info.appSecret);
+export function updatePrice(
+  config: LazadaConfig,
+  itemId: string | number,
+  payload: Array<{ skuId: string | number; sellerSku?: string; price: number | string }>,
+): Promise<any> {
+  const xml = toRequestProductsXML(
+    payload.map((x) => priceParametersXML(itemId, x.skuId, x?.sellerSku, Number(x.price))),
+  );
+  return callLazadaApi(config, 'POST', LAZADA_PATH.UPDATE_PRICE, { payload: xml });
 }
 
-export async function getCategoryTree(info: LazadaConfig) {
-  const obj = {
-    app_key: info.appKey,
-    sign_method: LZD_ALGORITHM,
-    access_token: info.appAccessToken,
-    timestamp: LazadaHelper.getTimestampMilisec(),
-  };
-  return LazadaHelper.httpGet('/category/tree/get', obj, info.appSecret);
+/**
+ * Update price & stock for up to 50 SKUs (20 recommended by Lazada).
+ * Accepts either raw XML payload or structured SKUs.
+ */
+export function updatePriceQuantity(
+  config: LazadaConfig,
+  payloadOrSkus: string | LazadaPriceQuantitySku[],
+): Promise<any> {
+  if (Array.isArray(payloadOrSkus)) {
+    if (payloadOrSkus.length > 50) {
+      throw new Error('Lazada updatePriceQuantity allows max 50 SKUs per request');
+    }
+    const skus = payloadOrSkus
+      .map((sku) => {
+        const parts: string[] = [
+          `<ItemId>${sku.itemId}</ItemId>`,
+          `<SkuId>${sku.skuId}</SkuId>`,
+          sku.sellerSku ? `<SellerSku>${sku.sellerSku}</SellerSku>` : '',
+          sku.price !== undefined ? `<Price>${sku.price}</Price>` : '',
+          sku.salePrice !== undefined ? `<SalePrice>${sku.salePrice}</SalePrice>` : '',
+          sku.saleStartDate ? `<SaleStartDate>${sku.saleStartDate}</SaleStartDate>` : '',
+          sku.saleEndDate ? `<SaleEndDate>${sku.saleEndDate}</SaleEndDate>` : '',
+          sku.quantity !== undefined ? `<Quantity>${sku.quantity}</Quantity>` : '',
+        ].filter(Boolean);
+        return `<Sku>${parts.join('')}</Sku>`;
+      })
+      .join('');
+    const xml = `<Request><Product><Skus>${skus}</Skus></Product></Request>`;
+    return callLazadaApi(config, 'POST', LAZADA_PATH.UPDATE_PRICE, { payload: xml });
+  }
+  return callLazadaApi(config, 'POST', LAZADA_PATH.UPDATE_PRICE, { payload: payloadOrSkus });
 }
 
-export async function getCategorySuggestion(info, productName: string) {
-  const obj = {
-    app_key: info.appKey,
-    sign_method: LZD_ALGORITHM,
-    access_token: info.appAccessToken,
-    timestamp: LazadaHelper.getTimestampMilisec(),
+export function getCategoryTree(config: LazadaConfig, payload: Record<string, any> = {}): Promise<any> {
+  return callLazadaApi(config, 'GET', LAZADA_PATH.CATEGORY_TREE, payload);
+}
+
+export function getCategorySuggestion(config: LazadaConfig, productName: string): Promise<any> {
+  return callLazadaApi(config, 'GET', LAZADA_PATH.CATEGORY_SUGGESTION, {
     product_name: productName,
-  };
-  return LazadaHelper.httpGet('/product/category/suggestion/get', obj, info.appSecret);
+  });
 }
 
-export async function getCategoryAttributes(info, categoryId: string) {
-  const obj = {
-    app_key: info.appKey,
-    sign_method: LZD_ALGORITHM,
-    access_token: info.appAccessToken,
-    timestamp: LazadaHelper.getTimestampMilisec(),
+export function getCategoryAttributes(config: LazadaConfig, categoryId: string | number): Promise<any> {
+  return callLazadaApi(config, 'GET', LAZADA_PATH.CATEGORY_ATTRIBUTES, {
     primary_category_id: categoryId,
-  };
-  return LazadaHelper.httpGet('/category/attributes/get', obj, info.appSecret);
+  });
 }
 
-/**
- *
- * @param {} payload
- * @param {LazadaConfig} config
- * @returns
- */
-export async function createProduct(payload, config: LazadaConfig) {
-  const obj = {
-    app_key: config.appKey,
-    sign_method: LZD_ALGORITHM,
-    payload: LazadaHelper.createProductParametersXML2(payload),
-    timestamp: LazadaHelper.getTimestampMilisec(),
-    access_token: config.appAccessToken,
-  };
-
-  return executePOST(LAZADA_PATH.CREATE_PRODUCT, obj, config.appSecret);
-}
-
-export async function getBrandByPages(info) {
-  const obj = {
-    app_key: info.appKey,
-    sign_method: LZD_ALGORITHM,
-    access_token: info.appAccessToken,
-    timestamp: LazadaHelper.getTimestampMilisec(),
+export function getBrandByPages(config: LazadaConfig, payload: Record<string, any> = {}): Promise<any> {
+  return callLazadaApi(config, 'GET', LAZADA_PATH.CATEGORY_BRANDS, {
     startRow: 0,
     pageSize: 20,
-  };
-  return LazadaHelper.httpGet('/category/brands/query', obj, info.appSecret);
+    ...payload,
+  });
 }
 
-export async function getSeller(info: LazadaConfig) {
-  const obj = {
-    app_key: info.appKey,
-    sign_method: LZD_ALGORITHM,
-    access_token: info.appAccessToken,
-    timestamp: LazadaHelper.getTimestampMilisec(),
-  };
-  return LazadaHelper.httpGet(LAZADA_PATH.GET_SELLER, obj, info.appSecret);
+export function createProduct(payload: any, config: LazadaConfig): Promise<any> {
+  return callLazadaApi(config, 'POST', LAZADA_PATH.CREATE_PRODUCT, {
+    payload: createProductParametersXML2(payload),
+  });
+}
+
+export function updateProduct(config: LazadaConfig, payload: string | Record<string, any>): Promise<any> {
+  const body = typeof payload === 'string' ? payload : JSON.stringify(payload);
+  return callLazadaApi(config, 'POST', LAZADA_PATH.UPDATE_PRODUCT, { payload: body });
+}
+
+export function removeProduct(
+  config: LazadaConfig,
+  payload: { seller_sku_list?: Array<string | number>; item_id?: string | number } | string,
+): Promise<any> {
+  return callLazadaApi(config, 'POST', LAZADA_PATH.REMOVE_PRODUCT, {
+    payload: typeof payload === 'string' ? payload : JSON.stringify(payload),
+  });
+}
+
+export function deactivateProduct(config: LazadaConfig, payload: Record<string, any>): Promise<any> {
+  return callLazadaApi(config, 'POST', LAZADA_PATH.DEACTIVATE_PRODUCT, {
+    apiRequestBody: JSON.stringify(payload),
+  });
+}
+
+export function getQcStatus(config: LazadaConfig, payload: Record<string, any> = {}): Promise<any> {
+  return callLazadaApi(config, 'GET', LAZADA_PATH.QC_STATUS_GET, payload);
+}
+
+export function getSellerItemLimit(config: LazadaConfig): Promise<any> {
+  return callLazadaApi(config, 'GET', LAZADA_PATH.SELLER_ITEM_LIMIT);
+}
+
+export function migrateImage(config: LazadaConfig, payload: Record<string, any>): Promise<any> {
+  return callLazadaApi(config, 'POST', LAZADA_PATH.IMAGE_MIGRATE, payload);
+}
+
+export function migrateImages(config: LazadaConfig, payload: Record<string, any>): Promise<any> {
+  return callLazadaApi(config, 'POST', LAZADA_PATH.IMAGES_MIGRATE, payload);
+}
+
+export function setImages(config: LazadaConfig, payload: Record<string, any>): Promise<any> {
+  return callLazadaApi(config, 'POST', LAZADA_PATH.IMAGES_SET, payload);
+}
+
+export function getImageResponse(config: LazadaConfig, payload: Record<string, any>): Promise<any> {
+  return callLazadaApi(config, 'GET', LAZADA_PATH.IMAGE_RESPONSE, payload);
 }
