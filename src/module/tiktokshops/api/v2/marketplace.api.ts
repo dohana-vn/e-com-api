@@ -6,52 +6,16 @@ function pathParam(path: string, key: string, value: string | number): string {
   return path.replace(`{${key}}`, String(value));
 }
 
-function tiktokGet(
-  path: string,
-  config: TiktokConfig,
-  query?: Record<string, any>,
-): Promise<any> {
-  const timestamp = Math.floor(Date.now() / 1000);
-  const commonParam = TiktokHelper.commonParameter3(config, query ?? {}, timestamp);
-  const url = TiktokHelper.genURLWithSignatureV2(path, commonParam, config);
-  return TiktokHelper.httpGet(url, config);
-}
-
-function tiktokPost(
-  path: string,
-  payload: Record<string, any> | undefined,
-  config: TiktokConfig,
-): Promise<any> {
-  const timestamp = Math.floor(Date.now() / 1000);
-  const body = payload ?? {};
-  const commonParam = TiktokHelper.commonParameter3(config, {}, timestamp);
-  const url = TiktokHelper.genURLWithSignatureV2(path, commonParam, config, body);
-  return TiktokHelper.httpPost(url, body, TiktokHelper.getHeaders(config));
-}
-
-function tiktokPut(
-  path: string,
-  payload: Record<string, any> | undefined,
-  config: TiktokConfig,
-): Promise<any> {
-  const timestamp = Math.floor(Date.now() / 1000);
-  const body = payload ?? {};
-  const commonParam = TiktokHelper.commonParameter3(config, {}, timestamp);
-  const url = TiktokHelper.genURLWithSignatureV2(path, commonParam, config, body);
-  return TiktokHelper.httpPut(url, body, TiktokHelper.getHeaders(config));
-}
-
-
 // ---------------------------------------------------------------------------
 // Product
 // ---------------------------------------------------------------------------
 
 export async function updateProduct(productId: string, payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPut(pathParam(TIKTOK_PATH_202309.PRODUCT_EDIT, 'product_id', productId), payload, config);
+  return TiktokHelper.requestTiktok(config, 'PUT', pathParam(TIKTOK_PATH_202309.PRODUCT_EDIT, 'product_id', productId), { body: payload });
 }
 
 export async function partialEditProduct(productId: string, payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(pathParam(TIKTOK_PATH_202309.PRODUCT_PARTIAL_EDIT, 'product_id', productId), payload, config);
+  return TiktokHelper.requestTiktok(config, 'POST', pathParam(TIKTOK_PATH_202309.PRODUCT_PARTIAL_EDIT, 'product_id', productId), { body: payload });
 }
 
 export async function updateInventory(
@@ -59,7 +23,12 @@ export async function updateInventory(
   skus: Array<{ id: string; quantity: number }>,
   config: TiktokConfig,
 ): Promise<any> {
-  return tiktokPost(pathParam(TIKTOK_PATH_202309.PRODUCT_INVENTORY_UPDATE, 'product_id', productId), { skus }, config);
+  return TiktokHelper.requestTiktok(
+    config,
+    'POST',
+    pathParam(TIKTOK_PATH_202309.PRODUCT_INVENTORY_UPDATE, 'product_id', productId),
+    { body: { skus } },
+  );
 }
 
 export async function updatePrice(
@@ -67,55 +36,60 @@ export async function updatePrice(
   skus: Array<Record<string, any>>,
   config: TiktokConfig,
 ): Promise<any> {
-  return tiktokPost(pathParam(TIKTOK_PATH_202309.PRODUCT_PRICE_UPDATE, 'product_id', productId), { skus }, config);
+  return TiktokHelper.requestTiktok(
+    config,
+    'POST',
+    pathParam(TIKTOK_PATH_202309.PRODUCT_PRICE_UPDATE, 'product_id', productId),
+    { body: { skus } },
+  );
 }
 
 export async function inventorySearch(payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(TIKTOK_PATH_202309.PRODUCT_INVENTORY_SEARCH, payload, config);
+  return TiktokHelper.requestTiktok(config, 'POST', TIKTOK_PATH_202309.PRODUCT_INVENTORY_SEARCH, { body: payload });
 }
 
 export async function searchProductsV2(payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(TIKTOK_PATH_202309.PRODUCT_LIST_V2, payload, config);
+  return TiktokHelper.requestTiktok(config, 'POST', TIKTOK_PATH_202309.PRODUCT_LIST_V2, { body: payload });
 }
 
 export async function categoryRecommend(payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(TIKTOK_PATH_202309.PRODUCT_CATEGORY_RECOMMEND, payload, config);
+  return TiktokHelper.requestTiktok(config, 'POST', TIKTOK_PATH_202309.PRODUCT_CATEGORY_RECOMMEND, { body: payload });
 }
 
 export async function createCustomBrand(payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(TIKTOK_PATH_202309.PRODUCT_BRANDS, payload, config);
+  return TiktokHelper.requestTiktok(config, 'POST', TIKTOK_PATH_202309.PRODUCT_BRANDS, { body: payload });
 }
 
 export async function getProductDiagnoses(params: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokGet(TIKTOK_PATH_202309.PRODUCT_DIAGNOSES, config, params);
+  return TiktokHelper.requestTiktok(config, 'GET', TIKTOK_PATH_202309.PRODUCT_DIAGNOSES, { query: params });
 }
 
 export async function getProductSeoWords(params: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokGet(TIKTOK_PATH_202309.PRODUCT_SEO_WORDS, config, params);
+  return TiktokHelper.requestTiktok(config, 'GET', TIKTOK_PATH_202309.PRODUCT_SEO_WORDS, { query: params });
 }
 
 export async function getRecommendedProductTitleDescription(params: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokGet(TIKTOK_PATH_202309.PRODUCT_SUGGESTIONS, config, params);
+  return TiktokHelper.requestTiktok(config, 'GET', TIKTOK_PATH_202309.PRODUCT_SUGGESTIONS, { query: params });
 }
 
 export async function checkListingPrerequisites(params: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokGet(TIKTOK_PATH_202309.PRODUCT_LISTING_PREREQUISITES, config, params);
+  return TiktokHelper.requestTiktok(config, 'GET', TIKTOK_PATH_202309.PRODUCT_LISTING_PREREQUISITES, { query: params });
 }
 
 export async function checkProductListing(payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(TIKTOK_PATH_202309.PRODUCT_LISTING_CHECK, payload, config);
+  return TiktokHelper.requestTiktok(config, 'POST', TIKTOK_PATH_202309.PRODUCT_LISTING_CHECK, { body: payload });
 }
 
 export async function getGlobalCategories(config: TiktokConfig): Promise<any> {
-  return tiktokGet(TIKTOK_PATH_202309.GLOBAL_CATEGORIES, config);
+  return TiktokHelper.requestTiktok(config, 'GET', TIKTOK_PATH_202309.GLOBAL_CATEGORIES);
 }
 
 export async function getGlobalAttributes(categoryId: string, config: TiktokConfig): Promise<any> {
-  return tiktokGet(pathParam(TIKTOK_PATH_202309.GLOBAL_ATTRIBUTES, 'category_id', categoryId), config);
+  return TiktokHelper.requestTiktok(config, 'GET', pathParam(TIKTOK_PATH_202309.GLOBAL_ATTRIBUTES, 'category_id', categoryId));
 }
 
 export async function getGlobalRules(categoryId: string, config: TiktokConfig): Promise<any> {
-  return tiktokGet(pathParam(TIKTOK_PATH_202309.GLOBAL_RULES, 'category_id', categoryId), config);
+  return TiktokHelper.requestTiktok(config, 'GET', pathParam(TIKTOK_PATH_202309.GLOBAL_RULES, 'category_id', categoryId));
 }
 
 // ---------------------------------------------------------------------------
@@ -123,23 +97,31 @@ export async function getGlobalRules(categoryId: string, config: TiktokConfig): 
 // ---------------------------------------------------------------------------
 
 export async function getOrderDetailV2(orderNumber: string, config: TiktokConfig): Promise<any> {
-  return tiktokGet(TIKTOK_PATH_202309.ORDER_DETAIL_V2, config, { ids: orderNumber });
+  return TiktokHelper.requestTiktok(config, 'GET', TIKTOK_PATH_202309.ORDER_DETAIL_V2, { query: { ids: orderNumber } });
 }
 
 export async function getOrderPriceDetail(orderId: string, config: TiktokConfig): Promise<any> {
-  return tiktokGet(pathParam(TIKTOK_PATH_202309.ORDER_PRICE_DETAIL, 'order_id', orderId), config);
+  return TiktokHelper.requestTiktok(
+    config,
+    'GET',
+    pathParam(TIKTOK_PATH_202309.ORDER_PRICE_DETAIL, 'order_id', orderId),
+  );
 }
 
 export async function searchExternalOrders(payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(TIKTOK_PATH_202309.ORDER_EXTERNAL_SEARCH, payload, config);
+  return TiktokHelper.requestTiktok(config, 'POST', TIKTOK_PATH_202309.ORDER_EXTERNAL_SEARCH, { body: payload });
 }
 
 export async function addExternalOrderReferences(payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(TIKTOK_PATH_202309.ORDER_EXTERNAL_ADD, payload, config);
+  return TiktokHelper.requestTiktok(config, 'POST', TIKTOK_PATH_202309.ORDER_EXTERNAL_ADD, { body: payload });
 }
 
 export async function getExternalOrderReferences(orderId: string, config: TiktokConfig): Promise<any> {
-  return tiktokGet(pathParam(TIKTOK_PATH_202309.ORDER_EXTERNAL_GET, 'order_id', orderId), config);
+  return TiktokHelper.requestTiktok(
+    config,
+    'GET',
+    pathParam(TIKTOK_PATH_202309.ORDER_EXTERNAL_GET, 'order_id', orderId),
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -147,67 +129,96 @@ export async function getExternalOrderReferences(orderId: string, config: Tiktok
 // ---------------------------------------------------------------------------
 
 export async function shipPackages(payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(TIKTOK_PATH_202309.PACKAGES_SHIP, payload, config);
+  return TiktokHelper.requestTiktok(config, 'POST', TIKTOK_PATH_202309.PACKAGES_SHIP, { body: payload });
 }
 
 export async function getOrderTracking(orderId: string, config: TiktokConfig): Promise<any> {
-  return tiktokGet(pathParam(TIKTOK_PATH_202309.ORDER_TRACKING, 'order_id', orderId), config);
+  return TiktokHelper.requestTiktok(
+    config,
+    'GET',
+    pathParam(TIKTOK_PATH_202309.ORDER_TRACKING, 'order_id', orderId),
+  );
 }
 
 export async function getOrderSplitAttributes(config: TiktokConfig): Promise<any> {
-  return tiktokGet(TIKTOK_PATH_202309.ORDER_SPLIT_ATTRIBUTES, config);
+  return TiktokHelper.requestTiktok(config, 'GET', TIKTOK_PATH_202309.ORDER_SPLIT_ATTRIBUTES);
 }
 
 export async function confirmOrderSplit(orderId: string, payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(pathParam(TIKTOK_PATH_202309.ORDER_SPLIT, 'order_id', orderId), payload, config);
+  return TiktokHelper.requestTiktok(
+    config,
+    'POST',
+    pathParam(TIKTOK_PATH_202309.ORDER_SPLIT, 'order_id', orderId),
+    { body: payload },
+  );
 }
 
 export async function getEligibleShippingServices(orderId: string, payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(pathParam(TIKTOK_PATH_202309.ORDER_SHIPPING_SERVICES, 'order_id', orderId), payload, config);
+  return TiktokHelper.requestTiktok(
+    config,
+    'POST',
+    pathParam(TIKTOK_PATH_202309.ORDER_SHIPPING_SERVICES, 'order_id', orderId),
+    { body: payload },
+  );
 }
 
 export async function updateOrderShippingInfo(orderId: string, payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(pathParam(TIKTOK_PATH_202309.ORDER_SHIPPING_INFO, 'order_id', orderId), payload, config);
+  return TiktokHelper.requestTiktok(
+    config,
+    'POST',
+    pathParam(TIKTOK_PATH_202309.ORDER_SHIPPING_INFO, 'order_id', orderId),
+    { body: payload },
+  );
 }
 
 export async function combinePackages(payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(TIKTOK_PATH_202309.PACKAGES_COMBINE, payload, config);
+  return TiktokHelper.requestTiktok(config, 'POST', TIKTOK_PATH_202309.PACKAGES_COMBINE, { body: payload });
 }
 
 export async function uncombinePackages(packageId: string, payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(pathParam(TIKTOK_PATH_202309.PACKAGES_UNCOMBINE, 'package_id', packageId), payload, config);
+  return TiktokHelper.requestTiktok(
+    config,
+    'POST',
+    pathParam(TIKTOK_PATH_202309.PACKAGES_UNCOMBINE, 'package_id', packageId),
+    { body: payload },
+  );
 }
 
 export async function updatePackageDeliveryStatus(payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(TIKTOK_PATH_202309.PACKAGES_DELIVER, payload, config);
+  return TiktokHelper.requestTiktok(config, 'POST', TIKTOK_PATH_202309.PACKAGES_DELIVER, { body: payload });
 }
 
 export async function markPackageShipped(orderId: string, payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(pathParam(TIKTOK_PATH_202309.ORDER_MARK_SHIPPED, 'order_id', orderId), payload, config);
+  return TiktokHelper.requestTiktok(
+    config,
+    'POST',
+    pathParam(TIKTOK_PATH_202309.ORDER_MARK_SHIPPED, 'order_id', orderId),
+    { body: payload },
+  );
 }
 
 export async function createPackages(payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(TIKTOK_PATH_202309.PACKAGES_CREATE, payload, config);
+  return TiktokHelper.requestTiktok(config, 'POST', TIKTOK_PATH_202309.PACKAGES_CREATE, { body: payload });
 }
 
 export async function searchCombinablePackages(payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(TIKTOK_PATH_202309.PACKAGES_COMBINABLE, payload, config);
+  return TiktokHelper.requestTiktok(config, 'POST', TIKTOK_PATH_202309.PACKAGES_COMBINABLE, { body: payload });
 }
 
 export async function queryCustomsInfo(payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(TIKTOK_PATH_202309.ORDER_CUSTOMS_QUERY, payload, config);
+  return TiktokHelper.requestTiktok(config, 'POST', TIKTOK_PATH_202309.ORDER_CUSTOMS_QUERY, { body: payload });
 }
 
 export async function submitCustomsInfo(payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(TIKTOK_PATH_202309.ORDER_CUSTOMS_SUBMIT, payload, config);
+  return TiktokHelper.requestTiktok(config, 'POST', TIKTOK_PATH_202309.ORDER_CUSTOMS_SUBMIT, { body: payload });
 }
 
 export async function submitShippingEvidence(payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(TIKTOK_PATH_202309.SHIPPING_EVIDENCE_SUBMIT, payload, config);
+  return TiktokHelper.requestTiktok(config, 'POST', TIKTOK_PATH_202309.SHIPPING_EVIDENCE_SUBMIT, { body: payload });
 }
 
 export async function queryShippingEvidence(payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(TIKTOK_PATH_202309.SHIPPING_EVIDENCE_QUERY, payload, config);
+  return TiktokHelper.requestTiktok(config, 'POST', TIKTOK_PATH_202309.SHIPPING_EVIDENCE_QUERY, { body: payload });
 }
 
 // ---------------------------------------------------------------------------
@@ -215,31 +226,43 @@ export async function queryShippingEvidence(payload: Record<string, any>, config
 // ---------------------------------------------------------------------------
 
 export async function getWarehouses(config: TiktokConfig): Promise<any> {
-  return tiktokGet(TIKTOK_PATH_202309.WAREHOUSES, config);
+  return TiktokHelper.requestTiktok(config, 'GET', TIKTOK_PATH_202309.WAREHOUSES);
 }
 
 export async function getGlobalWarehouses(config: TiktokConfig): Promise<any> {
-  return tiktokGet(TIKTOK_PATH_202309.GLOBAL_WAREHOUSES, config);
+  return TiktokHelper.requestTiktok(config, 'GET', TIKTOK_PATH_202309.GLOBAL_WAREHOUSES);
 }
 
 export async function getWarehouseDeliveryOptions(warehouseId: string, config: TiktokConfig): Promise<any> {
-  return tiktokGet(pathParam(TIKTOK_PATH_202309.WAREHOUSE_DELIVERY_OPTIONS, 'warehouse_id', warehouseId), config);
+  return TiktokHelper.requestTiktok(
+    config,
+    'GET',
+    pathParam(TIKTOK_PATH_202309.WAREHOUSE_DELIVERY_OPTIONS, 'warehouse_id', warehouseId),
+  );
 }
 
 export async function getShippingProviders(deliveryOptionId: string, config: TiktokConfig): Promise<any> {
-  return tiktokGet(pathParam(TIKTOK_PATH_202309.SHIPPING_PROVIDERS, 'delivery_option_id', deliveryOptionId), config);
+  return TiktokHelper.requestTiktok(
+    config,
+    'GET',
+    pathParam(TIKTOK_PATH_202309.SHIPPING_PROVIDERS, 'delivery_option_id', deliveryOptionId),
+  );
 }
 
 export async function getShippingTemplateAvailability(config: TiktokConfig): Promise<any> {
-  return tiktokGet(TIKTOK_PATH_202309.SELLER_TEMPLATES, config);
+  return TiktokHelper.requestTiktok(config, 'GET', TIKTOK_PATH_202309.SELLER_TEMPLATES);
 }
 
 export async function checkShippingTemplateExistence(config: TiktokConfig): Promise<any> {
-  return tiktokGet(TIKTOK_PATH_202309.SELLER_TEMPLATE_EXIST, config);
+  return TiktokHelper.requestTiktok(config, 'GET', TIKTOK_PATH_202309.SELLER_TEMPLATE_EXIST);
 }
 
 export async function getLogisticsTracking(orderId: string, config: TiktokConfig): Promise<any> {
-  return tiktokGet(pathParam(TIKTOK_PATH_202309.LOGISTICS_ORDER_TRACKING, 'order_id', orderId), config);
+  return TiktokHelper.requestTiktok(
+    config,
+    'GET',
+    pathParam(TIKTOK_PATH_202309.LOGISTICS_ORDER_TRACKING, 'order_id', orderId),
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -247,75 +270,103 @@ export async function getLogisticsTracking(orderId: string, config: TiktokConfig
 // ---------------------------------------------------------------------------
 
 export async function searchReturnsV2(payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(TIKTOK_PATH_202309.SEARCH_RETURN_V2, payload, config);
+  return TiktokHelper.requestTiktok(config, 'POST', TIKTOK_PATH_202309.SEARCH_RETURN_V2, { body: payload });
 }
 
 export async function getReturnRecords(returnId: string, config: TiktokConfig): Promise<any> {
-  return tiktokGet(pathParam(TIKTOK_PATH_202309.RETURN_RECORDS, 'return_id', returnId), config);
+  return TiktokHelper.requestTiktok(
+    config,
+    'GET',
+    pathParam(TIKTOK_PATH_202309.RETURN_RECORDS, 'return_id', returnId),
+  );
 }
 
 export async function getRejectReasons(config: TiktokConfig): Promise<any> {
-  return tiktokGet(TIKTOK_PATH_202309.RETURN_REJECT_REASONS, config);
+  return TiktokHelper.requestTiktok(config, 'GET', TIKTOK_PATH_202309.RETURN_REJECT_REASONS);
 }
 
 export async function approveReturn(returnId: string, payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(pathParam(TIKTOK_PATH_202309.RETURN_APPROVE, 'return_id', returnId), payload, config);
+  return TiktokHelper.requestTiktok(
+    config,
+    'POST',
+    pathParam(TIKTOK_PATH_202309.RETURN_APPROVE, 'return_id', returnId),
+    { body: payload },
+  );
 }
 
 export async function rejectReturn(returnId: string, payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(pathParam(TIKTOK_PATH_202309.RETURN_REJECT, 'return_id', returnId), payload, config);
+  return TiktokHelper.requestTiktok(
+    config,
+    'POST',
+    pathParam(TIKTOK_PATH_202309.RETURN_REJECT, 'return_id', returnId),
+    { body: payload },
+  );
 }
 
 export async function approveCancellation(cancelId: string, payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(pathParam(TIKTOK_PATH_202309.CANCELLATION_APPROVE, 'cancel_id', cancelId), payload, config);
+  return TiktokHelper.requestTiktok(
+    config,
+    'POST',
+    pathParam(TIKTOK_PATH_202309.CANCELLATION_APPROVE, 'cancel_id', cancelId),
+    { body: payload },
+  );
 }
 
 export async function rejectCancellation(cancelId: string, payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(pathParam(TIKTOK_PATH_202309.CANCELLATION_REJECT, 'cancel_id', cancelId), payload, config);
+  return TiktokHelper.requestTiktok(
+    config,
+    'POST',
+    pathParam(TIKTOK_PATH_202309.CANCELLATION_REJECT, 'cancel_id', cancelId),
+    { body: payload },
+  );
 }
 
 export async function searchCancellations(payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(TIKTOK_PATH_202309.CANCELLATIONS_SEARCH, payload, config);
+  return TiktokHelper.requestTiktok(config, 'POST', TIKTOK_PATH_202309.CANCELLATIONS_SEARCH, { body: payload });
 }
 
 export async function cancelOrder(payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(TIKTOK_PATH_202309.CANCELLATION_CREATE, payload, config);
+  return TiktokHelper.requestTiktok(config, 'POST', TIKTOK_PATH_202309.CANCELLATION_CREATE, { body: payload });
 }
 
 export async function createReturn(payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(TIKTOK_PATH_202309.RETURN_CREATE, payload, config);
+  return TiktokHelper.requestTiktok(config, 'POST', TIKTOK_PATH_202309.RETURN_CREATE, { body: payload });
 }
 
 export async function calculateRefund(payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(TIKTOK_PATH_202309.REFUND_CALCULATE, payload, config);
+  return TiktokHelper.requestTiktok(config, 'POST', TIKTOK_PATH_202309.REFUND_CALCULATE, { body: payload });
 }
 
 export async function getDecisionEligibility(config: TiktokConfig): Promise<any> {
-  return tiktokGet(TIKTOK_PATH_202309.DECISION_ELIGIBILITY, config);
+  return TiktokHelper.requestTiktok(config, 'GET', TIKTOK_PATH_202309.DECISION_ELIGIBILITY);
 }
 
 export async function getAvailableReviewDecisions(config: TiktokConfig): Promise<any> {
-  return tiktokGet(TIKTOK_PATH_202309.REVIEW_DECISIONS, config);
+  return TiktokHelper.requestTiktok(config, 'GET', TIKTOK_PATH_202309.REVIEW_DECISIONS);
 }
 
 export async function searchAftersalesRequests(payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(TIKTOK_PATH_202309.AFTERSALE_SEARCH, payload, config);
+  return TiktokHelper.requestTiktok(config, 'POST', TIKTOK_PATH_202309.AFTERSALE_SEARCH, { body: payload });
 }
 
 export async function reviewAftersalesRequests(payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(TIKTOK_PATH_202309.AFTERSALE_REVIEW, payload, config);
+  return TiktokHelper.requestTiktok(config, 'POST', TIKTOK_PATH_202309.AFTERSALE_REVIEW, { body: payload });
 }
 
 export async function getAftersaleEligibility(orderId: string, config: TiktokConfig): Promise<any> {
-  return tiktokGet(pathParam(TIKTOK_PATH_202309.AFTERSALE_ELIGIBILITY, 'order_id', orderId), config);
+  return TiktokHelper.requestTiktok(
+    config,
+    'GET',
+    pathParam(TIKTOK_PATH_202309.AFTERSALE_ELIGIBILITY, 'order_id', orderId),
+  );
 }
 
 export async function searchRma(payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(TIKTOK_PATH_202309.RMA_SEARCH, payload, config);
+  return TiktokHelper.requestTiktok(config, 'POST', TIKTOK_PATH_202309.RMA_SEARCH, { body: payload });
 }
 
 export async function uploadReturnShippingInfo(payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPost(TIKTOK_PATH_202309.RETURN_SHIPPING_DOCUMENT, payload, config);
+  return TiktokHelper.requestTiktok(config, 'POST', TIKTOK_PATH_202309.RETURN_SHIPPING_DOCUMENT, { body: payload });
 }
 
 // ---------------------------------------------------------------------------
@@ -323,21 +374,21 @@ export async function uploadReturnShippingInfo(payload: Record<string, any>, con
 // ---------------------------------------------------------------------------
 
 export async function getAccountBalances(params: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokGet(TIKTOK_PATH_FINANCE.ACCOUNT_BALANCES, config, params);
+  return TiktokHelper.requestTiktok(config, 'GET', TIKTOK_PATH_FINANCE.ACCOUNT_BALANCES, { query: params });
 }
 
 export async function getAccountTransactions(params: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokGet(TIKTOK_PATH_FINANCE.ACCOUNT_TRANSACTIONS, config, params);
+  return TiktokHelper.requestTiktok(config, 'GET', TIKTOK_PATH_FINANCE.ACCOUNT_TRANSACTIONS, { query: params });
 }
 
 export async function getShopWebhooks(config: TiktokConfig): Promise<any> {
-  return tiktokGet(TIKTOK_PATH_202309.EVENT_WEBHOOKS, config);
+  return TiktokHelper.requestTiktok(config, 'GET', TIKTOK_PATH_202309.EVENT_WEBHOOKS);
 }
 
 export async function updateShopWebhook(payload: Record<string, any>, config: TiktokConfig): Promise<any> {
-  return tiktokPut(TIKTOK_PATH_202309.EVENT_WEBHOOKS, payload, config);
+  return TiktokHelper.requestTiktok(config, 'PUT', TIKTOK_PATH_202309.EVENT_WEBHOOKS, { body: payload });
 }
 
 export async function getAuthorizedCategoryAssets(config: TiktokConfig): Promise<any> {
-  return tiktokGet(TIKTOK_PATH_202309.AUTHORIZED_CATEGORY_ASSETS, config);
+  return TiktokHelper.requestTiktok(config, 'GET', TIKTOK_PATH_202309.AUTHORIZED_CATEGORY_ASSETS);
 }
