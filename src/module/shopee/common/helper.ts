@@ -1,5 +1,4 @@
 import { ShopeeConfig } from '../dto/request/config.request';
-import { SHOPEE_END_POINT } from './constant';
 import axios, { AxiosResponse } from 'axios';
 import { createHmac } from 'crypto';
 import { readFile } from 'fs/promises';
@@ -245,41 +244,6 @@ function refreshTokenExpire30Days() {
   return getTimestampNow() + 30 * 24 * 60 * 60;
 }
 
-function buildShopeeUrl(
-  path: string,
-  config: ShopeeConfig,
-  params?: Record<string, any>,
-): string {
-  const timestamp = getTimestampNow();
-  const signature = signRequest(path, config, timestamp);
-  let url = `${SHOPEE_END_POINT}${path}${commonParameter(config, signature, timestamp)}`;
-  if (params) {
-    Object.entries(params).forEach(([key, value]) => {
-      if (value !== undefined && value !== null && value !== '') {
-        url += `&${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`;
-      }
-    });
-  }
-  return url;
-}
-
-async function shopeeGet(
-  path: string,
-  config: ShopeeConfig,
-  params?: Record<string, any>,
-): Promise<any> {
-  return httpGet(buildShopeeUrl(path, config, params), config);
-}
-
-async function shopeePost(
-  path: string,
-  config: ShopeeConfig,
-  body?: any,
-  params?: Record<string, any>,
-): Promise<any> {
-  return httpPost(buildShopeeUrl(path, config, params), body ?? {}, getHeaders(config));
-}
-
 function buildOptionalParams(
   params?: Record<string, any>,
 ): Record<string, string | number | boolean> {
@@ -338,7 +302,4 @@ export {
   buildOptionalParams,
   buildImageUploadFormData,
   buildCommonParametersWithTimeRange,
-  buildShopeeUrl,
-  shopeeGet,
-  shopeePost,
 };

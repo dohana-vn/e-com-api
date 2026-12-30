@@ -148,41 +148,6 @@ async function httpGet(url: string, config: TiktokConfig) {
     return res.data;
 }
 
-function buildTiktokUrlAndBody(
-    path: string,
-    config: TiktokConfig,
-    method: 'GET' | 'POST' | 'PUT' = 'GET',
-    query: Record<string, any> = {},
-    body?: any,
-) {
-    const timestamp = Math.floor(Date.now() / 1000);
-    const commonParam = commonParameter3(config, query, timestamp);
-    const url = genURLWithSignatureV2(path, commonParam, config, method === 'GET' ? undefined : (body ?? {}));
-    return {
-        url,
-        headers: getHeaders(config),
-        data: method === 'GET' ? undefined : (body ?? {}),
-    };
-}
-
-async function requestTiktok(
-    config: TiktokConfig,
-    method: 'GET' | 'POST' | 'PUT',
-    path: string,
-    options: { query?: Record<string, any>; body?: any } = {},
-): Promise<any> {
-    const { url, headers, data } = buildTiktokUrlAndBody(
-        path,
-        config,
-        method,
-        options.query ?? {},
-        options.body,
-    );
-    if (method === 'GET') return httpGet(url, config);
-    if (method === 'POST') return httpPost(url, data, headers);
-    return httpPut(url, data, headers);
-}
-
 function getTimestamp() {
     return new Date().getTime();
 }
@@ -209,8 +174,6 @@ export {
     httpGet,
     httpPost,
     httpPut,
-    buildTiktokUrlAndBody,
-    requestTiktok,
     getHeaders,
     getTimestamp,
     commonParameter2,
